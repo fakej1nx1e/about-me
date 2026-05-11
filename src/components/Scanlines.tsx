@@ -17,8 +17,8 @@ export default function Scanlines() {
             0deg,
             transparent,
             transparent 2px,
-            rgba(0, 240, 255, 0.015) 2px,
-            rgba(0, 240, 255, 0.015) 4px
+            rgba(0, 240, 255, 0.04) 2px,
+            rgba(0, 240, 255, 0.04) 4px
           )
         `,
         backgroundSize: "100% 4px",
@@ -27,7 +27,7 @@ export default function Scanlines() {
         backgroundPosition: ["0 0", "0 100%"],
       }}
       transition={{
-        duration: 8,
+        duration: 2,
         repeat: Infinity,
         ease: "linear",
       }}

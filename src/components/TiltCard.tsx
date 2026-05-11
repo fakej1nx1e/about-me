@@ -14,9 +14,9 @@ export default function TiltCard({
   const [isHovered, setIsHovered] = useState(false);
 
   // ─── Smooth spring-powered tilt values ───
-  const rotateX = useSpring(0, { stiffness: 200, damping: 25, mass: 0.5 });
-  const rotateY = useSpring(0, { stiffness: 200, damping: 25, mass: 0.5 });
-  const glareX = useSpring(50, { stiffness: 200, damping: 25 });
+  const rotateX = useSpring(0, { stiffness: 400, damping: 15, mass: 0.3 });
+  const rotateY = useSpring(0, { stiffness: 400, damping: 15, mass: 0.3 });
+  const glareX = useSpring(50, { stiffness: 400, damping: 15 });
   const glareY = useSpring(50, { stiffness: 200, damping: 25 });
 
   // Sync spring values to CSS custom properties so the glare overlay follows the cursor

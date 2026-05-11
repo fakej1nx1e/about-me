@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GlitchTextProps } from "@/types";
+
+function rand(min: number, max: number) {
+  return min + Math.random() * (max - min);
+}
 
 export default function GlitchText({
   text,
@@ -13,37 +17,33 @@ export default function GlitchText({
   glitchInterval = 3000,
 }: GlitchTextProps) {
   const [isGlitching, setIsGlitching] = useState(false);
-  const [offsetX, setOffsetX] = useState(0);
-  const [offsetY, setOffsetY] = useState(0);
-  const [rgbShift, setRgbShift] = useState(0);
+  const glitchRef = useRef({ offsetX: 0, offsetY: 0, rgbShift: 0 });
 
   const triggerGlitch = useCallback(() => {
     if (isGlitching) return;
     setIsGlitching(true);
-    setOffsetX((Math.random() - 0.5) * 8);
-    setOffsetY((Math.random() - 0.5) * 4);
-    setRgbShift(2 + Math.random() * 4);
+    glitchRef.current = {
+      offsetX: rand(-10, 10),
+      offsetY: rand(-5, 5),
+      rgbShift: 4 + Math.random() * 8,
+    };
 
     setTimeout(() => {
       setIsGlitching(false);
-      setOffsetX(0);
-      setOffsetY(0);
-      setRgbShift(0);
-    }, 150 + Math.random() * 200);
+      glitchRef.current = { offsetX: 0, offsetY: 0, rgbShift: 0 };
+    }, 200 + Math.random() * 300);
   }, [isGlitching]);
 
-  // Auto glitch on interval
   useEffect(() => {
     if (glitchOnHover) return;
-
     const interval = setInterval(() => {
       triggerGlitch();
-    }, glitchInterval + Math.random() * 2000);
-
+    }, glitchInterval + Math.random() * 1000);
     return () => clearInterval(interval);
   }, [glitchInterval, triggerGlitch, glitchOnHover]);
 
   const TagMotion = motion[Tag as keyof typeof motion] as typeof motion.h1;
+  const { offsetX, offsetY, rgbShift } = glitchRef.current;
 
   return (
     <TagMotion
@@ -60,50 +60,40 @@ export default function GlitchText({
       }
       transition={{ duration: 0.15 }}
     >
-      {/* Main text */}
       <span className="relative">{text}</span>
 
-      {/* Glitch layers */}
       {isGlitching && (
         <>
-          {/* Red shift */}
           <span
             className="absolute inset-0 pointer-events-none"
             style={{
               color: "rgba(255, 0, 0, 0.8)",
-              clipPath: `inset(${Math.random() * 40}% 0 ${Math.random() * 40}% 0)`,
-              transform: `translate(${rgbShift}px, ${(Math.random() - 0.5) * 2}px)`,
-              left: 0,
-              top: 0,
+              clipPath: `inset(${rand(0, 40)}% 0 ${rand(0, 40)}% 0)`,
+              transform: `translate(${rgbShift}px, ${rand(-1, 1)}px)`,
+              left: 0, top: 0,
             }}
             aria-hidden="true"
           >
             {text}
           </span>
-
-          {/* Cyan shift */}
           <span
             className="absolute inset-0 pointer-events-none"
             style={{
               color: "rgba(0, 240, 255, 0.8)",
-              clipPath: `inset(${Math.random() * 40}% 0 ${Math.random() * 40}% 0)`,
-              transform: `translate(-${rgbShift}px, ${(Math.random() - 0.5) * 2}px)`,
-              left: 0,
-              top: 0,
+              clipPath: `inset(${rand(0, 40)}% 0 ${rand(0, 40)}% 0)`,
+              transform: `translate(-${rgbShift}px, ${rand(-1, 1)}px)`,
+              left: 0, top: 0,
             }}
             aria-hidden="true"
           >
             {text}
           </span>
-
-          {/* White flash */}
           <span
             className="absolute inset-0 pointer-events-none"
             style={{
               color: "rgba(255, 255, 255, 0.9)",
-              clipPath: `inset(${20 + Math.random() * 30}% 0 ${20 + Math.random() * 30}% 0)`,
-              left: 0,
-              top: 0,
+              clipPath: `inset(${rand(20, 50)}% 0 ${rand(20, 50)}% 0)`,
+              left: 0, top: 0,
             }}
             aria-hidden="true"
           >

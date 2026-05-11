@@ -6,7 +6,6 @@ import type { SocialLink } from "@/types";
 
 interface SocialCardProps {
   social: SocialLink;
-  index: number;
 }
 
 const iconMap: Record<string, string> = {
@@ -23,7 +22,9 @@ const iconMap: Record<string, string> = {
   default: "◎",
 };
 
-export default function SocialCard({ social, index }: SocialCardProps) {
+const springHover = { type: "spring" as const, stiffness: 400, damping: 12 };
+
+export default function SocialCard({ social }: SocialCardProps) {
   const Icon = iconMap[social.icon] || iconMap.default;
 
   return (
@@ -31,8 +32,8 @@ export default function SocialCard({ social, index }: SocialCardProps) {
       href={social.url}
       target="_blank"
       rel="noopener noreferrer"
-      whileHover={{ scale: 1.03 }}
-      whileTap={{ scale: 0.98 }}
+      whileHover={{ scale: 1.04 }}
+      whileTap={{ scale: 0.97 }}
       className="block group"
       aria-label={`${social.label}: ${social.username}`}
     >
@@ -41,9 +42,9 @@ export default function SocialCard({ social, index }: SocialCardProps) {
           className="flex items-center gap-4 px-5 py-4 min-h-[72px] glass"
           style={{ transformStyle: "preserve-3d" }}
         >
-          {/* Icon */}
+          {/* Icon with orbit ring on hover */}
           <motion.div
-            className="flex items-center justify-center w-12 h-12 rounded-xl text-xl flex-shrink-0"
+            className="relative flex items-center justify-center w-12 h-12 rounded-xl text-xl flex-shrink-0"
             style={{
               background: `linear-gradient(135deg, ${social.color}22, transparent)`,
               border: `1px solid ${social.color}33`,
@@ -51,13 +52,21 @@ export default function SocialCard({ social, index }: SocialCardProps) {
               textShadow: `0 0 20px ${social.color}66`,
               transform: "translateZ(20px)",
             }}
-            whileHover={{ scale: 1.15 }}
-            transition={{ type: "spring", stiffness: 300, damping: 15 }}
+            whileHover={{ scale: 1.18 }}
+            transition={springHover}
           >
-            {Icon}
+            <span className="relative z-10">{Icon}</span>
+
+            {/* Hover orbit ring */}
+            <motion.span
+              className="absolute inset-0 rounded-xl pointer-events-none"
+              style={{ border: `1px solid ${social.color}44` }}
+              initial={{ scale: 1, opacity: 0, rotate: 0 }}
+              whileHover={{ scale: 1.3, opacity: 1, rotate: 180 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            />
           </motion.div>
 
-          {/* Text */}
           <div className="flex-1 min-w-0" style={{ transform: "translateZ(10px)" }}>
             <p
               className="text-xs font-mono tracking-widest uppercase"
@@ -70,23 +79,23 @@ export default function SocialCard({ social, index }: SocialCardProps) {
             </p>
           </div>
 
-          {/* Arrow — animated on hover */}
           <motion.div
             className="flex-shrink-0"
             style={{ transform: "translateZ(15px)", color: "var(--color-text-muted)" }}
-            initial={{ opacity: 0.4, x: 0 }}
+            initial={{ opacity: 0.4, x: -5 }}
             whileHover={{ opacity: 1, x: 3 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path
-                d="M3 8h10M9 4l4 4-4 4"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <motion.svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              whileHover={{ x: 2 }}
+              transition={{ duration: 0.2 }}
+            >
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </motion.svg>
           </motion.div>
         </div>
       </TiltCard>

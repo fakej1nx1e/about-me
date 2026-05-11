@@ -31,23 +31,16 @@ const categories = [
   { key: "design", label: "Design", color: "#f472b6" },
 ] as const;
 
-/* ─── Stagger variants ─── */
+const easeOutExpo = [0.16, 1, 0.3, 1] as const;
+
 const staggerContainer = {
   hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.06,
-    },
-  },
+  show: { transition: { staggerChildren: 0.03 } },
 };
 
 const sectionFadeUp = {
   hidden: { opacity: 0, y: 40 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-  },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeOutExpo } },
 };
 
 export default function SkillsSection() {
@@ -59,18 +52,17 @@ export default function SkillsSection() {
   });
 
   const springProgress = useSpring(scrollYProgress, {
-    stiffness: 50,
-    damping: 20,
+    stiffness: 100,
+    damping: 15,
   });
 
-  const sectionOpacity = useTransform(springProgress, [0, 0.25], [0, 1]);
-  const sectionY = useTransform(springProgress, [0, 0.25], [50, 0]);
+  const sectionOpacity = useTransform(springProgress, [0, 0.15], [0, 1]);
+  const sectionY = useTransform(springProgress, [0, 0.15], [80, 0]);
 
   return (
     <section ref={sectionRef} className="relative py-24 px-4">
-      {/* Background glow */}
       <div
-        className="absolute top-1/2 right-0 w-[400px] h-[400px] rounded-full pointer-events-none"
+        className="absolute top-1/2 right-0 w-[500px] h-[500px] rounded-full pointer-events-none"
         style={{
           background:
             "radial-gradient(circle, var(--color-glow-cyan) 0%, transparent 70%)",
@@ -81,11 +73,11 @@ export default function SkillsSection() {
         className="relative z-10 max-w-4xl mx-auto"
         style={{ opacity: sectionOpacity, y: sectionY }}
       >
-        {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
+          transition={{ duration: 0.5, ease: easeOutExpo }}
           className="text-center mb-14"
         >
           <h2
@@ -114,7 +106,6 @@ export default function SkillsSection() {
           />
         </motion.div>
 
-        {/* Skills by category — stagger */}
         <motion.div
           className="space-y-10"
           variants={staggerContainer}
@@ -130,17 +121,13 @@ export default function SkillsSection() {
               <motion.div key={cat.key} variants={sectionFadeUp}>
                 <div className="flex items-center gap-3 mb-4">
                   <motion.div
-                    className="w-2 h-2 rounded-full"
+                    className="w-2.5 h-2.5 rounded-full"
                     style={{
                       background: cat.color,
-                      boxShadow: `0 0 8px ${cat.color}`,
+                      boxShadow: `0 0 10px ${cat.color}`,
                     }}
-                    animate={{ scale: [1, 1.3, 1] }}
-                    transition={{
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
+                    animate={{ scale: [1, 1.5, 1] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
                   />
                   <span
                     className="text-xs font-mono tracking-[0.15em] uppercase"
@@ -165,6 +152,8 @@ export default function SkillsSection() {
           })}
         </motion.div>
       </motion.div>
+
+      <div className="section-divider" />
     </section>
   );
 }

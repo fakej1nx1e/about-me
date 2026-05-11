@@ -60,7 +60,7 @@ export default function SparkleCursor() {
       const dist = Math.sqrt(dx * dx + dy * dy);
 
       throttleRef.current++;
-      if (dist > 1 && throttleRef.current % 2 === 0) {
+      if (dist > 0.5 && throttleRef.current % 1 === 0) {
         addSparkle(mousePos.x, mousePos.y);
         lastPosRef.current = { x: mousePos.x, y: mousePos.y };
       }
@@ -81,19 +81,25 @@ export default function SparkleCursor() {
         ctx.save();
 
         // Glow
-        ctx.shadowColor = `hsla(${sparkle.hue}, 100%, 70%, ${alpha * 0.5})`;
-        ctx.shadowBlur = 10;
+        ctx.shadowColor = `hsla(${sparkle.hue}, 100%, 70%, ${alpha * 0.8})`;
+        ctx.shadowBlur = 25;
 
         ctx.beginPath();
-        ctx.arc(sparkle.x, sparkle.y, sparkle.size * (1 - progress * 0.5), 0, Math.PI * 2);
+        ctx.arc(sparkle.x, sparkle.y, sparkle.size * (1 - progress * 0.3), 0, Math.PI * 2);
         ctx.fillStyle = `hsla(${sparkle.hue}, 100%, 85%, ${alpha})`;
         ctx.fill();
 
         // Bright core
         ctx.shadowBlur = 0;
         ctx.beginPath();
-        ctx.arc(sparkle.x, sparkle.y, sparkle.size * 0.3, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${sparkle.hue}, 100%, 100%, ${alpha * 0.8})`;
+        ctx.arc(sparkle.x, sparkle.y, sparkle.size * 0.5, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${sparkle.hue}, 100%, 100%, ${alpha})`;
+        ctx.fill();
+
+        // Outer glow ring
+        ctx.beginPath();
+        ctx.arc(sparkle.x, sparkle.y, sparkle.size * 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${sparkle.hue}, 100%, 70%, ${alpha * 0.2})`;
         ctx.fill();
 
         ctx.restore();

@@ -30,7 +30,7 @@ export default function NoiseOverlay() {
         data[i] = value;
         data[i + 1] = value;
         data[i + 2] = value;
-        data[i + 3] = 8; // very low opacity
+        data[i + 3] = 16;
       }
 
       ctx.putImageData(imageData, 0, 0);

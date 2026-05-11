@@ -24,24 +24,16 @@ const socials: SocialLink[] = [
   },
 ];
 
-/* ─── Stagger variants ─── */
+const easeOutExpo = [0.16, 1, 0.3, 1] as const;
+
 const staggerContainer = {
   hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.08,
-    },
-  },
+  show: { transition: { staggerChildren: 0.04 } },
 };
 
 const cardFadeUp = {
-  hidden: { opacity: 0, y: 30, scale: 0.95 },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
-  },
+  hidden: { opacity: 0, y: 50, scale: 0.85 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.4, ease: easeOutExpo, type: "spring", stiffness: 200, damping: 15 } },
 };
 
 export default function SocialSection() {
@@ -53,18 +45,17 @@ export default function SocialSection() {
   });
 
   const springProgress = useSpring(scrollYProgress, {
-    stiffness: 50,
-    damping: 20,
+    stiffness: 100,
+    damping: 15,
   });
 
-  const sectionOpacity = useTransform(springProgress, [0, 0.3], [0, 1]);
-  const sectionY = useTransform(springProgress, [0, 0.3], [60, 0]);
+  const sectionOpacity = useTransform(springProgress, [0, 0.15], [0, 1]);
+  const sectionY = useTransform(springProgress, [0, 0.15], [100, 0]);
 
   return (
     <section ref={sectionRef} className="relative py-24 px-4">
-      {/* Background glow */}
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full pointer-events-none"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none"
         style={{
           background:
             "radial-gradient(circle, var(--color-glow-purple) 0%, transparent 70%)",
@@ -75,11 +66,11 @@ export default function SocialSection() {
         className="relative z-10 max-w-md mx-auto"
         style={{ opacity: sectionOpacity, y: sectionY }}
       >
-        {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
+          transition={{ duration: 0.5, ease: easeOutExpo }}
           className="text-center mb-10"
         >
           <h2
@@ -97,7 +88,6 @@ export default function SocialSection() {
           />
         </motion.div>
 
-        {/* Social links with stagger */}
         <motion.div
           className="space-y-3"
           variants={staggerContainer}
@@ -105,13 +95,15 @@ export default function SocialSection() {
           whileInView="show"
           viewport={{ once: true, margin: "-50px" }}
         >
-          {socials.map((social, index) => (
+          {socials.map((social) => (
             <motion.div key={social.id} variants={cardFadeUp}>
-              <SocialCard social={social} index={index} />
+              <SocialCard social={social} />
             </motion.div>
           ))}
         </motion.div>
       </motion.div>
+
+      <div className="section-divider" />
     </section>
   );
 }
